@@ -34,6 +34,7 @@ app.use(cookieParser())
 //const { connectRedis } = require('./src/config/redis');
 
 const  authRoutes =require('./routes/authRoutes')
+const eventRoutes=require("./routes/eventRoutes")
 
 
 
@@ -52,6 +53,8 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/organization", authRoutes);
+app.use("/api/event", eventRoutes);
+
 
 const PORT = process.env.PORT || 5000;
 
