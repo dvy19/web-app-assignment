@@ -37,6 +37,11 @@ const eventSchema = new mongoose.Schema(
             required: true
         },
 
+         slug: {
+            type: String,
+            unique: true,
+        },
+
         endTime: {
             type: String,
             required: true

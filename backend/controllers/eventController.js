@@ -1,7 +1,16 @@
 
 const {Event}=require("../models/event")
-const LandingPage = require("../models/event");
+const {LandingPage} = require("../models/event");
 
+const generateSlug = (name) => {
+    return name
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+};
+
+module.exports = generateSlug;
 
 createEvent=async(req , res)=>{
 
@@ -20,12 +29,23 @@ createEvent=async(req , res)=>{
 
             const banner = req.file ? req.file.path : null;
 
+            let slug=generateSlug(name)
+            let count=1;
+            let finalSlug=slug;
 
+            let existingSlug = await Event.findOne({slug :slug})
+
+            if(existingSlug){
+                finalSlug=`${slug}-${count}`;
+                count++
+            }
+
+            console.log(finalSlug)
 
             const event=await Event.create({
 
                 name, description, category , date, startTime , endTime , eventType , venue, location ,
-                meetingLink , organizerName , contactEmail , contactPhone , status , organizer ,banner 
+                meetingLink , organizerName , contactEmail , contactPhone , status , organizer ,banner, slug:finalSlug 
 
             });
 
@@ -68,7 +88,7 @@ const getEvents = async (req, res) => {
     }
 };
 
-const getMyEvents=async()=>{
+const getMyEvents=async(req,res)=>{
 
     try{
 
@@ -86,6 +106,37 @@ const getMyEvents=async()=>{
 
     } catch (err) {
         console.log(err);
+    }
+}
+
+const getAnEvent=async(req,res)=>{
+
+    try{
+
+        const {slug}=req.params;
+
+        const event=await Event.findOne({slug:slug});
+
+        if (!event) {
+            return res.status(404).json({
+                success: false,
+                message: "Event not found"
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Event rendered successfully",
+            event
+        });
+    }
+    catch(err){
+        console.log(err)
+
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
     }
 }
 
@@ -150,6 +201,60 @@ const createLandingPage = async (req, res) => {
 };
 
 
+const getPublicLandingPage = async (req, res) => {
+    try {
+
+        const { slug } = req.params;
+        console.log(slug)
+
+        const event = await Event.findOne({
+            slug,
+            
+        });
+
+        if (!event) {
+            console.log("no event")
+
+            return res.status(404).json({
+                message: "Event not found"
+            });
+        }
+
+        const landingPage = await LandingPage.findOne({
+            event: event._id,
+        });
+
+        if (!landingPage) {
+            console.log("no landing")
+
+            return res.status(404).json({
+                message: "Landing page not found"
+            });
+
+        }
+
+        return res.status(200).json({
+            success: true,
+
+            event,
+
+            landingPage: {
+                template: landingPage.template,
+                config: landingPage.config
+            }
+        });
+
+    } catch (error) {
+
+        console.log(error);
+
+        return res.status(500).json({
+            message: "Internal server error"
+        });
+    }
+};
 
 
-module.exports={createEvent , getEvents , getMyEvents , createLandingPage}
+
+
+module.exports={createEvent , getEvents , getMyEvents , createLandingPage , getAnEvent , getPublicLandingPage}
