@@ -131,7 +131,43 @@ const landingPageSchema = new mongoose.Schema({
  { timestamps: true }
 );
 
+
+const formSchema = new mongoose.Schema({
+
+    event: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Event",
+        required: true
+    },
+
+    title: {
+        type: String,
+        required: true,
+        trim: true
+    },
+
+    description: {
+        type: String,
+        default: ""
+    },
+
+    fields: {
+        type: [mongoose.Schema.Types.Mixed],
+        required: true
+    },
+
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
+    }
+
+}, { timestamps: true });
+
+
+const FormSchema=mongoose.model("FormSchema" , formSchema)
+
 const LandingPage=mongoose.model("LandingPage" , landingPageSchema)
 const Event= mongoose.model("Event", eventSchema);
 
-module.exports={Event , LandingPage}
+module.exports={Event , LandingPage , FormSchema}

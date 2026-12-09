@@ -1,5 +1,5 @@
 
-const {Event}=require("../models/event")
+const {Event , FormSchema}=require("../models/event")
 const {LandingPage} = require("../models/event");
 
 const generateSlug = (name) => {
@@ -257,4 +257,55 @@ const getPublicLandingPage = async (req, res) => {
 
 
 
-module.exports={createEvent , getEvents , getMyEvents , createLandingPage , getAnEvent , getPublicLandingPage}
+const createForm = async (req, res) => {
+
+    try {
+
+        console.log(req.body)
+
+        const user=req.user.organizationId;
+
+
+        //const eventId=req.params
+        //console.log(eventId)
+
+        console.log(user)
+
+        const { title, description, fields  , eventId} = req.body;
+
+        if (!title || !Array.isArray(fields) || fields.length === 0) {
+            return res.status(400).json({
+                success: false,
+                message: "Title and fields are required"
+            });
+        }
+
+        const form = await FormSchema.create({
+            title,
+            description,
+            fields,
+            createdBy: user,
+            event:eventId
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Form created successfully",
+            form
+        });
+
+    } catch (error) {
+        console.error(error);
+
+        return res.status(500).json({
+            success: false,
+            message: "Failed to create form"
+        });
+    }
+};
+
+
+
+
+
+module.exports={createEvent , getEvents , getMyEvents , createLandingPage , getAnEvent , getPublicLandingPage , createForm}

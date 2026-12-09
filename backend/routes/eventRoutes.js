@@ -8,7 +8,7 @@ const authMiddleware=require("../middleware/authMiddleware")
 
 const upload=require("../middleware/upload")
 
-const { createEvent , getEvents , getMyEvents , createLandingPage , getAnEvent , getPublicLandingPage}=require("../controllers/eventController")
+const { createEvent , getEvents , getMyEvents , createLandingPage , getAnEvent , getPublicLandingPage , createForm}=require("../controllers/eventController")
 
 router.post('/create-event' , authMiddleware , upload.single("banner") , createEvent)
 
@@ -21,6 +21,10 @@ router.post('/create-landing-page/:eventId' , authMiddleware , createLandingPage
 router.get("/public/:slug", getAnEvent);
 
 router.get("/public-landing/:slug", getPublicLandingPage);
+
+router.post('/create-form' , authMiddleware , createForm)
+
+
 
 
 module.exports=router
