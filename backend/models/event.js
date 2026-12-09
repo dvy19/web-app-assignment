@@ -98,4 +98,35 @@ const eventSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-module.exports = mongoose.model("Event", eventSchema);
+const landingPageSchema = new mongoose.Schema({
+
+    event: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Event",
+        required: true,
+        unique: true
+    },
+
+    template: {
+        type: String,
+        default: "template1"
+    },
+
+    config: {
+        type: mongoose.Schema.Types.Mixed,
+        required: true
+    },
+
+    isPublished: {
+        type: Boolean,
+        default: false
+    }
+
+},
+ { timestamps: true }
+);
+
+const LandingPage=mongoose.model("LandingPage" , landingPageSchema)
+const Event= mongoose.model("Event", eventSchema);
+
+module.exports={Event , LandingPage}
