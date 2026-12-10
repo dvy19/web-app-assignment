@@ -8,7 +8,18 @@ const authMiddleware=require("../middleware/authMiddleware")
 
 const upload=require("../middleware/upload")
 
-const { createEvent , getEvents , getMyEvents , createLandingPage , getAnEvent , getPublicLandingPage , createForm , getFormByEvent , createTicket}=require("../controllers/eventController")
+const { createEvent , 
+    getEvents , 
+    getMyEvents , 
+    createLandingPage , 
+    getAnEvent , 
+    getPublicLandingPage , 
+    createForm , 
+    getFormByEvent , 
+    createTicket,
+    getEventStats
+}
+    =require("../controllers/eventController")
 
 router.post('/create-event' , authMiddleware , upload.single("banner") , createEvent)
 
@@ -27,6 +38,8 @@ router.post('/create-form' , authMiddleware , createForm)
 router.get("/get-form-by-event/:eventId" , getFormByEvent)
 
 router.post("/book" , createTicket)
+
+router.get('/event-stats' , getEventStats)
 
 
 

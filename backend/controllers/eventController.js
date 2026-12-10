@@ -1,5 +1,5 @@
 
-const {Event , FormSchema , Ticket}=require("../models/event")
+const {Event , FormSchema , Ticket , EventStats}=require("../models/event")
 const {LandingPage} = require("../models/event");
 
 const mongoose=require("mongoose")
@@ -22,14 +22,16 @@ createEvent=async(req , res)=>{
 
         console.log(req.body)
 
-            const{name, description, category , date, startTime , endTime , eventType , venue, location ,
-            meetingLink , organizerName , contactEmail , contactPhone , status , seatsAvailable, seatsLeft, registrationStart, registrationEnd ,  ticketCategories}= req.body;
+        const{name, description, category , date, startTime , endTime , eventType , venue, location ,
+            meetingLink , organizerName , contactEmail , contactPhone , status , seatsAvailable, seatsLeft, registrationStart, registrationEnd ,  ticketCategories}
+            = req.body;
 
         
-            const organizer = req.user.organizationId;
+        const organizer = req.user.organizationId;
+        
 
 
-            const banner = req.file ? req.file.path : null;
+        const banner = req.file ? req.file.path : null;
 
             let slug=generateSlug(name)
             let count=1;
@@ -61,13 +63,26 @@ createEvent=async(req , res)=>{
 
             });
 
+            await EventStats.findOneAndUpdate(
+                {},
+                {
+                    $inc: {
+                        totalEvents: 1,
+                        upcomingEvents: 1
+                    }
+                },
+                {
+                    upsert: true,
+                    new: true,
+                    setDefaultsOnInsert: true
+                }
+            );
+
             res.status(201).json({
                 message:"event created",
                 event
             })
 
-
-        
     }
     catch(err){
         console.log(err)
@@ -100,6 +115,7 @@ const getEvents = async (req, res) => {
     }
 };
 
+
 const getMyEvents=async(req,res)=>{
 
     try{
@@ -120,6 +136,7 @@ const getMyEvents=async(req,res)=>{
         console.log(err);
     }
 }
+
 
 const getAnEvent=async(req,res)=>{
 
@@ -266,7 +283,34 @@ const getPublicLandingPage = async (req, res) => {
     }
 };
 
+const getEventStats = async (req, res) => {
+    try {
+        const stats = await EventStats.findOne();
 
+        if (!stats) {
+            return res.status(200).json({
+                totalEvents: 0,
+                upcomingEvents: 0,
+                liveEvents: 0,
+                pastEvents: 0
+            });
+        }
+
+        return res.status(200).json({
+            totalEvents: stats.totalEvents,
+            upcomingEvents: stats.upcomingEvents,
+            liveEvents: stats.liveEvents,
+            pastEvents: stats.pastEvents
+        });
+
+    } catch (error) {
+        console.error("Get Event Stats Error:", error);
+
+        return res.status(500).json({
+            message: "Failed to fetch event statistics"
+        });
+    }
+};
 
 
 // Create ticket booking
@@ -480,13 +524,26 @@ const createTicket = async (req, res) => {
             createdTicket = ticket;
         });
 
+        await sendEmail({
+            to: "maahi311204@gmail.com",
+            subject: "Event Registration Confirmed",
+
+            html: `
+                <h2>Registration Successful!</h2>
+                <p>Hello rohan,</p>
+                <p>Your registration has been confirmed.</p>
+                <p>Thank you for registering!</p>
+            `
+        });
+
         return res.status(201).json({
             success: true,
             message: "Ticket booked successfully.",
             ticket: createdTicket
         });
 
-    } catch (error) {
+    } 
+    catch (error) {
         console.error("Create ticket error:", error);
 
         const errors = {
@@ -630,4 +687,14 @@ const getFormByEvent = async (req, res) => {
 };
 
 
-module.exports={createEvent , getEvents , getMyEvents , createLandingPage , getAnEvent , getPublicLandingPage , createForm , getFormByEvent , createTicket}
+module.exports={createEvent ,
+    getEvents ,
+    getMyEvents , 
+    createLandingPage ,
+    getAnEvent , 
+    getPublicLandingPage , 
+    createForm , 
+    getFormByEvent , 
+    createTicket,
+    getEventStats
+}

@@ -247,6 +247,34 @@ const ticketSchema = new mongoose.Schema(
 );
 
 
+
+const eventStatsSchema = new mongoose.Schema(
+    {
+        totalEvents: {
+            type: Number,
+            default: 0
+        },
+        upcomingEvents: {
+            type: Number,
+            default: 0
+        },
+        pastEvents: {
+            type: Number,
+            default: 0
+        },
+        liveEvents: {
+            type: Number,
+            default: 0
+        }
+    },
+    {
+        timestamps: true
+    }
+);
+
+const EventStats=mongoose.model("EventStats" , eventStatsSchema)
+
+
 const Ticket=mongoose.model("Ticket" , ticketSchema)
 
 const FormSchema=mongoose.model("FormSchema" , formSchema)
@@ -254,4 +282,4 @@ const FormSchema=mongoose.model("FormSchema" , formSchema)
 const LandingPage=mongoose.model("LandingPage" , landingPageSchema)
 const Event= mongoose.model("Event", eventSchema);
 
-module.exports={Event , LandingPage , FormSchema , Ticket}
+module.exports={Event , LandingPage , FormSchema , Ticket  , EventStats}
