@@ -37,10 +37,52 @@ const eventSchema = new mongoose.Schema(
             required: true
         },
 
-         slug: {
+        slug: {
             type: String,
             unique: true,
         },
+
+       seatsAvailable: {
+            type: Number,
+            //required: true,
+            min: 1
+        },
+
+        seatsLeft: {
+            type: Number,
+            min: 0
+        },
+
+        registrationStart: {
+            type: Date,
+            required: true
+        },
+
+        registrationEnd: {
+            type: Date,
+            required: true
+        },
+
+        ticketCategories: [
+            {
+                name: {
+                    type: String,
+                    required: true,
+                    trim: true
+                },
+
+                quantity: {
+                    type: Number,
+                    required: true,
+                    min: 1
+                },
+
+                quantityLeft: {
+                    type: Number,
+                    min: 0
+                }
+            }
+        ],
 
         endTime: {
             type: String,
@@ -165,9 +207,51 @@ const formSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 
+
+
+const ticketSchema = new mongoose.Schema(
+    {
+        event: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Event",
+            required: true
+        },
+
+       
+        ticketCategory: {
+            type: mongoose.Schema.Types.ObjectId,
+            required: true
+        },
+
+        quantity: {
+            type: Number,
+            required: true,
+            min: 1
+        },
+
+        registrationDetails: {
+            type: Map,
+            of: mongoose.Schema.Types.Mixed,
+            default: {}
+        },
+
+        bookingStatus: {
+            type: String,
+            enum: ["confirmed", "cancelled", "pending"],
+            default: "confirmed"
+        }
+    },
+    {
+        timestamps: true
+    }
+);
+
+
+const Ticket=mongoose.model("Ticket" , ticketSchema)
+
 const FormSchema=mongoose.model("FormSchema" , formSchema)
 
 const LandingPage=mongoose.model("LandingPage" , landingPageSchema)
 const Event= mongoose.model("Event", eventSchema);
 
-module.exports={Event , LandingPage , FormSchema}
+module.exports={Event , LandingPage , FormSchema , Ticket}
