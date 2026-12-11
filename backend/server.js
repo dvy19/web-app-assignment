@@ -9,7 +9,7 @@ const app = express();
 
 
 app.use(cors({
-  origin: ["http://localhost:5173" , "http://localhost:5174" , "http://localhost:4173" ,"https://event-app-front-nine.vercel.app/"],
+  origin: ["http://localhost:5173" , "http://localhost:5174" , "http://localhost:4173" ,"https://event-app-front-nine.vercel.app"],
   credentials: true,
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
