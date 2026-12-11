@@ -1,8 +1,9 @@
 
-const {Event , FormSchema , Ticket , EventStats}=require("../models/event")
-const {LandingPage} = require("../models/event");
+const {Event , FormSchema , Ticket , EventStats , LandingPage}=require("../models/event")
 
 const mongoose=require("mongoose")
+
+const {sendEmail}=require('../services/emailService')
 
 const generateSlug = (name) => {
     return name
@@ -12,59 +13,97 @@ const generateSlug = (name) => {
         .replace(/^-|-$/g, "");
 };
 
-module.exports = generateSlug;
 
 createEvent=async(req , res)=>{
 
     try{
 
-        console.log("Authenticated User:", req.user);
+        //console.log("Authenticated User:", req.user);
 
-        console.log(req.body)
+        //console.log(req.body)
 
-        const{name, description, category , date, startTime , endTime , eventType , venue, location ,
-            meetingLink , organizerName , contactEmail , contactPhone , status , seatsAvailable, seatsLeft, registrationStart, registrationEnd ,  ticketCategories}
+        const{
+            name, 
+            description, 
+            category , 
+            date, 
+            startTime , 
+            endTime , 
+            eventType , 
+            venue, 
+            location ,
+            meetingLink , 
+            organizerName , 
+            contactEmail , 
+            contactPhone , 
+            status , 
+            seatsAvailable, 
+            seatsLeft, 
+            registrationStart, 
+            registrationEnd ,  
+            ticketCategories
+        }
             = req.body;
 
-        
+        /*
+        as per the cookie configuration
+        const accessToken = jwt.sign(
+                { organizationId: organization._id },
+        */
         const organizer = req.user.organizationId;
-        
+
+        if(!organizer){
+            return res.status(401).json(
+                {
+                    message:"only registered oranization can create event. "
+                }
+            )
+        }
+
 
 
         const banner = req.file ? req.file.path : null;
 
-            let slug=generateSlug(name)
-            let count=1;
-            let finalSlug=slug;
+        let slug=generateSlug(name)
+        let count=1;
+        let finalSlug=slug;
 
-            let existingSlug = await Event.findOne({slug :slug})
+        let existingSlug = await Event.findOne({slug :slug})
 
-            if(existingSlug){
-                finalSlug=`${slug}-${count}`;
-                count++
-            }
+        if(existingSlug){
+            finalSlug=`${slug}-${count}`;
+            count++
+        }
 
-            console.log(finalSlug)
+        //console.log(finalSlug)
 
-            const parsedTickets = typeof ticketCategories === "string"
-                ? JSON.parse(ticketCategories)
-                : ticketCategories;
+        let parsedTickets;
 
-            const formattedTickets = parsedTickets.map(ticket => ({
+        if (typeof ticketCategories === 'string') {
+            parsedTickets = JSON.parse(ticketCategories);
+        }
+        else {
+            parsedTickets = ticketCategories;
+        }
+
+        
+        
+
+        const formattedTickets = parsedTickets.map(ticket => ({
                 name: ticket.name,
                 quantity: Number(ticket.quantity),
                 quantityLeft: Number(ticket.quantity)
-            }));
+        }));
 
-            const event=await Event.create({
+        const event=await Event.create({
 
-                name, description, category , date, startTime , endTime , eventType , venue, location ,
-                meetingLink , organizerName , contactEmail , contactPhone , status , organizer ,banner, slug:finalSlug  , ticketCategories:formattedTickets , registrationStart, registrationEnd, seatsLeft, seatsAvailable
+            name, description, category , date, startTime , endTime , eventType , venue, location ,
+            meetingLink , organizerName , contactEmail , contactPhone , status , organizer ,banner, slug:finalSlug  , ticketCategories:formattedTickets , registrationStart, registrationEnd, seatsLeft, seatsAvailable
 
-            });
+        });
 
-            await EventStats.findOneAndUpdate(
-                {},
+        await EventStats.findOneAndUpdate(
+                { organizer: organizer },
                 {
                     $inc: {
                         totalEvents: 1,
@@ -101,6 +140,12 @@ const getEvents = async (req, res) => {
         const events = await Event.find(filter)
             .sort({ date: 1 });
 
+        if(!events){
+            return res.status(400).json({
+                message:"no events found."
+            })
+        }
+
         return res.status(200).json({
             success: true,
             message: "Events fetched successfully",
@@ -120,7 +165,6 @@ const getMyEvents=async(req,res)=>{
 
     try{
 
-        
         const organizer=req.user.organizationId;
 
         const events=await Event.find({organizer})
@@ -285,7 +329,13 @@ const getPublicLandingPage = async (req, res) => {
 
 const getEventStats = async (req, res) => {
     try {
-        const stats = await EventStats.findOne();
+
+        console.log(req.user)
+
+        const organizer = req.user.organizationId;
+
+
+        const stats = await EventStats.findOne({organizer});
 
         if (!stats) {
             return res.status(200).json({
@@ -313,8 +363,8 @@ const getEventStats = async (req, res) => {
 };
 
 
-// Create ticket booking
 const createTicket = async (req, res) => {
+
     const session = await mongoose.startSession();
 
     try {

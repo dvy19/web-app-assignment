@@ -250,6 +250,13 @@ const ticketSchema = new mongoose.Schema(
 
 const eventStatsSchema = new mongoose.Schema(
     {
+         organizer: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Organizer",
+            required: true,
+            unique: true
+        },
+        
         totalEvents: {
             type: Number,
             default: 0

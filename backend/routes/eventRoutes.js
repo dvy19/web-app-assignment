@@ -25,7 +25,7 @@ router.post('/create-event' , authMiddleware , upload.single("banner") , createE
 
 router.get("/get-events/:status" , getEvents)
 
-router.get("/get-my-events/:status" , authMiddleware , getMyEvents)
+router.get("/get-my-events" , authMiddleware , getMyEvents)
 
 router.post('/create-landing-page/:eventId' , authMiddleware , createLandingPage )
 
@@ -39,7 +39,7 @@ router.get("/get-form-by-event/:eventId" , getFormByEvent)
 
 router.post("/book" , createTicket)
 
-router.get('/event-stats' , getEventStats)
+router.get('/event-stats' , authMiddleware , getEventStats)
 
 
 
